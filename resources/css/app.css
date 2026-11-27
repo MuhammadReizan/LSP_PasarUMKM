@@ -1,0 +1,188 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../../app/Enums/*.php';
+
+@plugin '@tailwindcss/forms';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    /* Brand: hijau daun (kepercayaan, alami) + terakota (hangat, produk lokal) */
+    --color-brand-50: #eef8f2;
+    --color-brand-100: #d6efe0;
+    --color-brand-200: #afdec4;
+    --color-brand-300: #7cc6a1;
+    --color-brand-400: #4aa87c;
+    --color-brand-500: #2a8c61;
+    --color-brand-600: #1d714e;
+    --color-brand-700: #185a40;
+    --color-brand-800: #154835;
+    --color-brand-900: #123c2d;
+    --color-brand-950: #08211a;
+
+    --color-accent-50: #fdf5ef;
+    --color-accent-100: #fae7d8;
+    --color-accent-200: #f4cbaf;
+    --color-accent-300: #eca77d;
+    --color-accent-400: #e37c4a;
+    --color-accent-500: #dc5f28;
+    --color-accent-600: #cd481e;
+    --color-accent-700: #aa361b;
+    --color-accent-800: #882d1d;
+    --color-accent-900: #6e281b;
+
+    --color-ink: #17201b;
+    --color-paper: #fbfaf7;
+
+    --shadow-soft: 0 1px 2px rgb(23 32 27 / 0.04), 0 4px 16px -4px rgb(23 32 27 / 0.08);
+    --shadow-lift: 0 2px 4px rgb(23 32 27 / 0.04), 0 12px 32px -8px rgb(23 32 27 / 0.16);
+
+    --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    @keyframes fade-up {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-paper text-ink antialiased;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-500;
+    }
+
+    ::selection {
+        @apply bg-brand-200 text-brand-900;
+    }
+}
+
+@layer components {
+    /* ---------- Tombol ---------- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition duration-150 select-none disabled:pointer-events-none disabled:opacity-50;
+    }
+    .btn-sm {
+        @apply rounded-lg px-3 py-1.5 text-xs;
+    }
+    .btn-lg {
+        @apply px-6 py-3.5 text-base;
+    }
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
+    }
+    .btn-accent {
+        @apply bg-accent-500 text-white shadow-sm hover:bg-accent-600 active:bg-accent-700;
+    }
+    .btn-outline {
+        @apply border border-stone-300 bg-white text-stone-700 hover:border-stone-400 hover:bg-stone-50;
+    }
+    .btn-ghost {
+        @apply text-stone-600 hover:bg-stone-100 hover:text-stone-900;
+    }
+    .btn-danger {
+        @apply bg-rose-600 text-white shadow-sm hover:bg-rose-700;
+    }
+    .btn-danger-soft {
+        @apply bg-rose-50 text-rose-700 hover:bg-rose-100;
+    }
+    .btn-success {
+        @apply bg-emerald-600 text-white shadow-sm hover:bg-emerald-700;
+    }
+    .btn-icon {
+        @apply inline-flex size-9 items-center justify-center rounded-lg text-stone-500 transition hover:bg-stone-100 hover:text-stone-800;
+    }
+
+    /* ---------- Form ---------- */
+    .label {
+        @apply mb-1.5 block text-sm font-semibold text-stone-700;
+    }
+    .input {
+        @apply block w-full rounded-xl border-stone-300 bg-white px-3.5 py-2.5 text-sm text-ink shadow-xs transition placeholder:text-stone-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15;
+    }
+    .input-error {
+        @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/15;
+    }
+    .error-text {
+        @apply mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-600;
+    }
+    .hint {
+        @apply mt-1.5 text-xs text-stone-500;
+    }
+
+    /* ---------- Kartu ---------- */
+    .card {
+        @apply rounded-2xl border border-stone-200/80 bg-white shadow-soft;
+    }
+    .card-body {
+        @apply p-5 sm:p-6;
+    }
+
+    /* ---------- Tabel admin ---------- */
+    .table {
+        @apply w-full text-left text-sm;
+    }
+    .table thead th {
+        @apply border-b border-stone-200 bg-stone-50/80 px-4 py-3 text-xs font-semibold tracking-wide text-stone-500 uppercase;
+    }
+    .table tbody td {
+        @apply border-b border-stone-100 px-4 py-3.5 align-middle;
+    }
+    .table tbody tr {
+        @apply transition-colors hover:bg-stone-50/70;
+    }
+    .table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    /* ---------- Tab filter status ---------- */
+    .tab {
+        @apply inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-stone-600 transition hover:bg-stone-100 hover:text-stone-900;
+    }
+    .tab-active {
+        @apply bg-ink text-white hover:bg-ink hover:text-white;
+    }
+
+    /* ---------- Konten pengumuman ---------- */
+    .prose-umkm p {
+        @apply mb-4 leading-relaxed text-stone-700;
+    }
+}
+
+/* SweetAlert2 disesuaikan dengan tema */
+.swal2-popup {
+    font-family: var(--font-sans) !important;
+    border-radius: 1.25rem !important;
+}
+.swal2-styled.swal2-confirm {
+    border-radius: 0.75rem !important;
+    font-weight: 600 !important;
+}
+.swal2-styled.swal2-cancel {
+    border-radius: 0.75rem !important;
+    font-weight: 600 !important;
+}
+.swal2-textarea,
+.swal2-input {
+    border-radius: 0.75rem !important;
+    font-size: 0.875rem !important;
+}
