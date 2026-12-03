@@ -28,7 +28,7 @@ class PaymentController extends Controller
                     ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$term}%"));
             }))
             ->latest()
-            ->paginate(10)
+            ->paginate(5)
             ->withQueryString();
 
         $counts = Payment::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');

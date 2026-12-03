@@ -29,6 +29,10 @@
             @endforelse
         </div>
 
+        @if ($categories->hasPages())
+            <div class="mt-6">{{ $categories->links() }}</div>
+        @endif
+
         {{-- Modal form tambah / edit --}}
         <div x-show="open" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center p-4" @keydown.escape.window="open = false">
             <div x-show="open" x-transition.opacity class="absolute inset-0 bg-ink/50" @click="open = false"></div>

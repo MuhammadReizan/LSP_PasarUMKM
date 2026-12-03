@@ -29,7 +29,7 @@ class OrderController extends Controller
             ->with(['items.product'])
             ->status($request->status)
             ->latest()
-            ->paginate(8)
+            ->paginate(3)
             ->withQueryString();
 
         $counts = $user->orders()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');

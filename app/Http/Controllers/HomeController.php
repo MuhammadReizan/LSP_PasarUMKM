@@ -16,13 +16,25 @@ class HomeController extends Controller
 {
     public function __invoke(): View
     {
-        // statistik di-cache 10 menit agar beranda tetap ringan saat ramai pengunjung
-        $stats = Cache::remember('home.stats', 600, fn () => [
-            'products' => Product::active()->count(),
-            'umkm' => Product::active()->distinct('umkm_name')->count('umkm_name'),
-            'buyers' => User::buyers()->where('status', AccountStatus::Approved)->count(),
-            'orders' => Order::whereIn('status', OrderStatus::revenueStatuses())->count(),
-        ]);
+        // Statistik di-cache 10 menit agar beranda tetap ringan saat ramai pengunjung.
+        // Sengaja TIDAK pakai Cache::remember() biasa: kalau nilai di cache menunjukkan
+        // 0 produk (misalnya ter-cache sesaat sebelum "migrate:fresh --seed" selesai
+        // mengisi data), kita hitung ulang dan tidak menyimpan hasil kosong itu ke cache
+        // lagi — supaya statistik tidak "membeku" di angka nol sampai cache kedaluwarsa.
+        $stats = Cache::get('home.stats');
+
+        if (! $stats || $stats['products'] === 0) {
+            $stats = [
+                'products' => Product::active()->count(),
+                'umkm' => Product::active()->distinct('umkm_name')->count('umkm_name'),
+                'buyers' => User::buyers()->where('status', AccountStatus::Approved)->count(),
+                'orders' => Order::whereIn('status', OrderStatus::revenueStatuses())->count(),
+            ];
+
+            if ($stats['products'] > 0) {
+                Cache::put('home.stats', $stats, 600);
+            }
+        }
 
         return view('home', [
             'stats' => $stats,

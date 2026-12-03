@@ -26,7 +26,7 @@ class RegistrationController extends Controller
             ->search($request->q)
             ->withCount('orders')
             ->latest()
-            ->paginate(10)
+            ->paginate(4)
             ->withQueryString();
 
         $counts = User::buyers()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');

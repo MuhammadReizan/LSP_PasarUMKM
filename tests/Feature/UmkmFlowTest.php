@@ -14,6 +14,7 @@ use App\Models\SystemAlert;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -351,6 +352,24 @@ class UmkmFlowTest extends TestCase
     }
 
     /* ---------------- Smoke test semua halaman ---------------- */
+
+    /**
+     * Bug yang pernah terjadi: statistik beranda di-cache 10 menit, dan kalau
+     * beranda sempat diakses tepat saat database masih kosong (mis. di tengah
+     * "migrate:fresh --seed"), angka nol itu "membeku" di cache selama 10 menit
+     * meski datanya sudah lengkap. Beranda harus mendeteksi cache basi seperti
+     * ini dan menghitung ulang, bukan mempercayainya begitu saja.
+     */
+    public function test_beranda_mengabaikan_cache_basi_yang_berisi_nol(): void
+    {
+        Cache::put('home.stats', ['products' => 0, 'umkm' => 0, 'buyers' => 0, 'orders' => 0], 600);
+
+        $this->get(route('home'))
+            ->assertSee((string) Product::active()->count())
+            ->assertSee((string) User::buyers()->where('status', AccountStatus::Approved)->count());
+
+        $this->assertNotSame(0, Cache::get('home.stats')['products']);
+    }
 
     public function test_semua_halaman_dapat_dibuka(): void
     {

@@ -28,7 +28,7 @@ class OrderController extends Controller
             ->when($request->from, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
             ->when($request->to, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
             ->latest()
-            ->paginate(12)
+            ->paginate(8)
             ->withQueryString();
 
         $counts = Order::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');

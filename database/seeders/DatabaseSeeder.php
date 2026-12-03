@@ -13,7 +13,11 @@ use App\Models\Product;
 use App\Models\User;
 use App\Notifications\StatusNotification;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -120,13 +124,14 @@ class DatabaseSeeder extends Seeder
         [$reizan, $siti, $budi] = [$buyers[0], $buyers[1], $buyers[2]];
         $proof = $this->makeProofImage();
 
-        $this->order($reizan, [[0, 2], [6, 1]], OrderStatus::Completed, 9, $admin, $proof);
-        $this->order($reizan, [[12, 1]], OrderStatus::Shipped, 4, $admin, $proof);
+        $reizanOrder1 = $this->order($reizan, [[0, 2], [6, 1]], OrderStatus::Completed, 9, $admin, $proof);
+        $reizanOrder2 = $this->order($reizan, [[12, 1]], OrderStatus::Shipped, 4, $admin, $proof);
         $this->order($reizan, [[8, 1], [3, 1]], OrderStatus::AwaitingPayment, 1, $admin);
         $this->order($reizan, [[1, 3]], OrderStatus::Pending, 0, $admin);
         $this->order($siti, [[7, 2], [9, 1]], OrderStatus::PaymentReview, 0, $admin, $proof);
         $this->order($siti, [[10, 1]], OrderStatus::Paid, 2, $admin, $proof);
         $this->order($siti, [[4, 2]], OrderStatus::Completed, 6, $admin, $proof);
+        $this->order($siti, [[9, 1]], OrderStatus::AwaitingPayment, 2, $admin);
         $this->order($budi, [[15, 4], [2, 2]], OrderStatus::Pending, 0, $admin);
         $this->order($budi, [[13, 1]], OrderStatus::Rejected, 3, $admin);
         $this->order($budi, [[0, 1], [11, 1]], OrderStatus::Completed, 12, $admin, $proof);
@@ -142,6 +147,22 @@ class DatabaseSeeder extends Seeder
                 "Setelah pesanan Anda diterima admin, mohon lakukan pembayaran dan unggah bukti transfer dalam waktu 1x24 jam.\n\nPesanan yang melewati batas waktu akan dibatalkan otomatis oleh sistem dan stok produk dikembalikan agar dapat dibeli pembeli lain."],
             ['Liputan UMKM Palembang di RRI', 'info', false, '1556679343-c7306c1976bc', 'https://www.youtube.com/watch?v=oXSxEauCBVg',
                 'Beberapa mitra UMKM Pasar UMKM tampil dalam program Mozaik Indonesia Edisi UMKM di RRI Palembang. Simak cerita perjuangan mereka membangun usaha dari dapur rumah hingga menembus pasar digital.'],
+            ['UMKM Gerabah Kito Resmi Bergabung', 'info', false, '1611486212557-88be5ff6f941', null,
+                "Sambut kehadiran Gerabah Kito, pengrajin kayu dan gerabah asal Ogan Ilir yang kini memasarkan produknya lewat Pasar UMKM.\n\nSetiap karya dibuat manual satu per satu, jadi detail serat kayu atau tekstur gerabah bisa sedikit berbeda antar unit — itulah yang membuatnya istimewa."],
+            ['Cara Melacak Status Pesanan Anda', 'info', false, null, null,
+                "Setelah checkout, Anda bisa memantau pesanan kapan saja di menu \"Pesanan Saya\". Setiap tahap — mulai diterima admin, menunggu pembayaran, diproses, dikirim, hingga selesai — ditampilkan sebagai garis waktu.\n\nHalaman ini juga otomatis memperbarui diri begitu admin mengubah status, tanpa perlu Anda memuat ulang halaman."],
+            ['Promo Spesial Minuman: Diskon 10%', 'promo', false, '1447933601403-0c6688de566e', null,
+                "Nikmati potongan 10% untuk semua produk kategori Minuman — kopi, teh herbal, hingga madu hutan — selama periode promo berlangsung.\n\nPotongan berlaku otomatis di halaman checkout, tidak perlu memasukkan kode apa pun."],
+            ['Pembaruan Kebijakan Pengembalian Dana', 'penting', false, null, null,
+                "Mulai bulan ini, pengajuan pengembalian dana untuk pesanan yang dibatalkan admin akan diproses maksimal 3 hari kerja ke rekening pengirim yang tercatat pada bukti transfer.\n\nJika dalam 3 hari kerja dana belum diterima, silakan hubungi admin dengan menyertakan kode pesanan."],
+            ['Pasar UMKM Capai 100 Pesanan Pertama!', 'info', false, '1621939514649-280e2ee25f60', null,
+                "Terima kasih kepada seluruh pembeli dan mitra UMKM — Pasar UMKM baru saja melewati 100 pesanan sejak pertama kali diluncurkan.\n\nPencapaian ini adalah hasil kepercayaan Anda berbelanja produk lokal. Mari terus dukung UMKM Sumatera Selatan!"],
+            ['Jadwal Operasional Selama Libur Nasional', 'penting', false, null, null,
+                "Selama periode libur nasional, verifikasi pesanan dan pembayaran mungkin diproses lebih lambat dari biasanya (maksimal 2x24 jam, bukan 1x24 jam).\n\nPengiriman dari mitra UMKM juga dapat tertunda mengikuti jadwal operasional jasa ekspedisi selama libur. Mohon pengertiannya."],
+            ['Tips Menyimpan Camilan Kering Agar Tetap Renyah', 'info', false, '1558961363-fa8fdf82db35', null,
+                "Simpan keripik dan kue kering di wadah kedap udara, jauh dari sinar matahari langsung, dan hindari membuka kemasan terlalu sering.\n\nKalau sudah mulai melempem, panggang sebentar di oven suhu rendah (±100°C) selama 5 menit untuk mengembalikan kerenyahannya."],
+            ['Promo Member Baru: Potongan Ongkir Tambahan', 'promo', false, '1606760227091-3dd870d97f1d', null,
+                "Pembeli yang baru pertama kali bertransaksi mendapat potongan ongkos kirim tambahan di luar promo gratis ongkir reguler.\n\nBerlaku otomatis untuk pesanan pertama setelah akun Anda diverifikasi admin."],
         ];
 
         foreach ($announcements as $i => $a) {
@@ -158,14 +179,45 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // notifikasi contoh
+        // Notifikasi contoh: satu notifikasi "sungguhan" (lewat notify(), selalu belum dibaca)
+        // ditambah riwayat notifikasi historis yang mencerminkan perjalanan status pesanan
+        // Reizan di atas, supaya daftar notifikasi punya cukup data untuk ditampilkan berhalaman.
         $reizan->notify(new StatusNotification('Pendaftaran diterima', 'Akun Anda telah aktif. Selamat berbelanja produk UMKM!', route('products.index'), 'success'));
+
+        $this->notifyHistory($reizan, 'Pesanan diterima',
+            "Pesanan {$reizanOrder1->code} diterima. Silakan bayar ".rupiah($reizanOrder1->total).' sebelum '.$reizanOrder1->payment_due_at->translatedFormat('d M Y H:i').'.',
+            route('orders.show', $reizanOrder1), 'success', $reizanOrder1->created_at->copy()->addHours(2));
+
+        $this->notifyHistory($reizan, 'Pembayaran diterima',
+            "Pembayaran untuk {$reizanOrder1->code} telah kami terima. Pesanan sedang diproses UMKM.",
+            route('orders.show', $reizanOrder1), 'success', $reizanOrder1->created_at->copy()->addHours(10));
+
+        $this->notifyHistory($reizan, 'Pesanan dikirim',
+            "Pesanan {$reizanOrder1->code} sedang dikirim. Nomor resi: {$reizanOrder1->tracking_number}.",
+            route('orders.show', $reizanOrder1), 'info', $reizanOrder1->created_at->copy()->addDay());
+
+        $this->notifyHistory($reizan, 'Pesanan selesai',
+            "Pesanan {$reizanOrder1->code} telah selesai. Terima kasih telah mendukung UMKM!",
+            route('orders.show', $reizanOrder1), 'success', $reizanOrder1->completed_at);
+
+        $this->notifyHistory($reizan, 'Pesanan diterima',
+            "Pesanan {$reizanOrder2->code} diterima. Silakan bayar ".rupiah($reizanOrder2->total).' sebelum '.$reizanOrder2->payment_due_at->translatedFormat('d M Y H:i').'.',
+            route('orders.show', $reizanOrder2), 'success', $reizanOrder2->created_at->copy()->addHours(2), read: false);
+
+        $this->notifyHistory($reizan, 'Pesanan dikirim',
+            "Pesanan {$reizanOrder2->code} sedang dikirim. Nomor resi: {$reizanOrder2->tracking_number}.",
+            route('orders.show', $reizanOrder2), 'info', $reizanOrder2->shipped_at, read: false);
+
+        // Statistik beranda (HomeController) di-cache 10 menit. Kalau tabelnya baru saja
+        // dihapus & diisi ulang (migrate:fresh --seed), bersihkan cache lama di sini supaya
+        // beranda tidak menampilkan angka basi (0) sampai 10 menit habis dengan sendirinya.
+        Cache::forget('home.stats');
     }
 
     /**
      * @param  array<int, array{0:int,1:int}>  $lines  [index produk, qty]
      */
-    private function order(User $buyer, array $lines, OrderStatus $status, int $daysAgo, User $admin, ?string $proof = null): void
+    private function order(User $buyer, array $lines, OrderStatus $status, int $daysAgo, User $admin, ?string $proof = null): Order
     {
         $products = Product::orderBy('id')->get();
         $created = now()->subDays($daysAgo)->subHours(rand(1, 8));
@@ -223,6 +275,28 @@ class DatabaseSeeder extends Seeder
                 'created_at' => $created->copy()->addHours(4),
             ]);
         }
+
+        return $order;
+    }
+
+    /**
+     * Menyisipkan satu baris riwayat notifikasi langsung ke tabel `notifications`,
+     * dengan `created_at`/`read_at` yang bisa diatur bebas (beda dengan notify()
+     * bawaan yang selalu memakai waktu saat ini dan selalu belum dibaca). Dipakai
+     * supaya data contoh terlihat seperti riwayat asli, bukan dibuat sekaligus.
+     */
+    private function notifyHistory(User $user, string $title, string $message, ?string $url, string $type, Carbon $createdAt, bool $read = true): void
+    {
+        DB::table('notifications')->insert([
+            'id' => (string) Str::uuid(),
+            'type' => StatusNotification::class,
+            'notifiable_type' => User::class,
+            'notifiable_id' => $user->id,
+            'data' => json_encode(compact('title', 'message', 'url', 'type')),
+            'read_at' => $read ? $createdAt->copy()->addHour() : null,
+            'created_at' => $createdAt,
+            'updated_at' => $createdAt,
+        ]);
     }
 
     /** Membuat gambar bukti transfer contoh (GD) agar demo verifikasi pembayaran lengkap. */
