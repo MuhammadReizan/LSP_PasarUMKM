@@ -86,7 +86,20 @@ class Order extends Model
 
     public function canUploadPayment(): bool
     {
-        return $this->status === OrderStatus::AwaitingPayment;
+        return $this->status === OrderStatus::AwaitingPayment && ! $this->isPaymentOverdue();
+    }
+
+    public function isPaymentOverdue(): bool
+    {
+        return $this->status === OrderStatus::AwaitingPayment
+            && $this->payment_due_at !== null
+            && $this->payment_due_at->isPast();
+    }
+
+    /** Invoice hanya tersedia untuk pesanan yang sudah lunas. */
+    public function hasInvoice(): bool
+    {
+        return in_array($this->status, OrderStatus::revenueStatuses(), true);
     }
 
     public function hasPendingPayment(): bool

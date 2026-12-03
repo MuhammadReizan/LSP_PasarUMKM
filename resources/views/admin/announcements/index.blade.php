@@ -40,8 +40,8 @@
                                 @if ($announcement->youtubeEmbed())<x-badge color="stone" :dot="false"><x-icon name="video" class="size-3" /> Video</x-badge>@endif
                                 @if (! $announcement->is_published)
                                     <x-badge color="stone">Draf</x-badge>
-                                @elseif ($announcement->published_at?->isFuture())
-                                    <x-badge color="violet">Terjadwal</x-badge>
+                                @elseif ($announcement->isScheduled())
+                                    <x-badge color="violet">Terjadwal {{ $announcement->published_at->translatedFormat('d M, H:i') }}</x-badge>
                                 @endif
                             </div>
                             <p class="mt-1.5 truncate font-bold">{{ $announcement->title }}</p>
@@ -49,8 +49,12 @@
                             <p class="mt-1 text-xs text-stone-400">{{ $announcement->author->name ?? 'Admin' }} · {{ ($announcement->published_at ?? $announcement->created_at)->translatedFormat('d M Y, H:i') }}</p>
                         </div>
                         <div class="flex shrink-0 gap-1">
-                            @if ($announcement->is_published)
-                                <a href="{{ route('announcements.show', $announcement) }}" target="_blank" class="btn-icon" title="Lihat"><x-icon name="eye" class="size-4.5" /></a>
+                            @if ($announcement->isLive())
+                                <a href="{{ route('announcements.show', $announcement) }}" target="_blank" class="btn-icon" title="Lihat di halaman publik"><x-icon name="eye" class="size-4.5" /></a>
+                            @elseif ($announcement->isScheduled())
+                                <span class="btn-icon cursor-not-allowed text-stone-300" title="Belum tayang untuk pembeli — terjadwal {{ $announcement->published_at->translatedFormat('d M Y, H:i') }}">
+                                    <x-icon name="eye-off" class="size-4.5" />
+                                </span>
                             @endif
                             <a href="{{ route('admin.announcements.edit', $announcement) }}" class="btn-icon" title="Edit"><x-icon name="edit" class="size-4.5" /></a>
                             <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}" data-confirm="Pengumuman “{{ $announcement->title }}” akan dihapus permanen." data-confirm-title="Hapus pengumuman?" data-confirm-button="Hapus" data-variant="danger">

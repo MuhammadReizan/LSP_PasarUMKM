@@ -20,6 +20,8 @@ class OrderController extends Controller
 
     public function index(Request $request): View
     {
+        $this->orders->cancelExpired();
+
         $orders = Order::with(['user', 'items'])
             ->status($request->status)
             ->search($request->q)

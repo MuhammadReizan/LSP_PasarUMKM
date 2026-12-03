@@ -120,6 +120,11 @@ class OrderService
 
     public function submitPayment(Order $order, User $buyer, array $data, UploadedFile $proof): Payment
     {
+        if ($order->isPaymentOverdue()) {
+            $this->cancelExpired();
+            throw new BusinessException('Batas waktu pembayaran sudah lewat, pesanan dibatalkan otomatis.');
+        }
+
         if (! $order->canUploadPayment()) {
             throw new BusinessException('Pesanan ini tidak sedang menunggu pembayaran.');
         }
@@ -200,6 +205,7 @@ class OrderService
         }
 
         $order = $payment->order;
+        $this->ensureStatus($order, OrderStatus::PaymentReview);
 
         DB::transaction(function () use ($payment, $order, $admin) {
             $payment->update(['status' => PaymentStatus::Approved, 'verified_by' => $admin->id, 'verified_at' => now(), 'rejection_reason' => null]);
@@ -220,6 +226,7 @@ class OrderService
         }
 
         $order = $payment->order;
+        $this->ensureStatus($order, OrderStatus::PaymentReview);
 
         DB::transaction(function () use ($payment, $order, $admin, $reason) {
             $payment->update(['status' => PaymentStatus::Rejected, 'verified_by' => $admin->id, 'verified_at' => now(), 'rejection_reason' => $reason]);

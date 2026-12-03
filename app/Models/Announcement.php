@@ -78,6 +78,23 @@ class Announcement extends Model
         return self::TYPES[$this->type] ?? 'Informasi';
     }
 
+    /**
+     * Sudah benar-benar tayang untuk pembeli saat ini, yaitu ditandai terbit
+     * DAN bukan dijadwalkan untuk masa depan. Dipakai di controller (guard 404)
+     * dan di tampilan admin (tombol "Lihat") agar keduanya selalu sinkron —
+     * tanpa ini, pengumuman berstatus "Terjadwal" akan tampak punya tautan aktif
+     * di panel admin padahal pembeli yang membukanya akan mendapat halaman 404.
+     */
+    public function isLive(): bool
+    {
+        return $this->is_published && (! $this->published_at || $this->published_at->isPast());
+    }
+
+    public function isScheduled(): bool
+    {
+        return $this->is_published && $this->published_at?->isFuture();
+    }
+
     public function scopePublished(Builder $query): void
     {
         $query->where('is_published', true)

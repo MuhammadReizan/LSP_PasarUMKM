@@ -212,6 +212,51 @@ class UmkmFlowTest extends TestCase
         $this->assertSame(11, $this->product->fresh()->stock);
     }
 
+    public function test_pembayaran_ditolak_setelah_batas_waktu_dan_invoice_hanya_untuk_pesanan_lunas(): void
+    {
+        $buyer = $this->buyer();
+        $order = Order::create([
+            'code' => 'INV-LATE', 'user_id' => $buyer->id, 'status' => OrderStatus::AwaitingPayment, 'subtotal' => 50000, 'total' => 50000,
+            'recipient_name' => 'x', 'recipient_phone' => '0812', 'shipping_address' => 'x', 'payment_due_at' => now()->addHour(),
+        ]);
+        $order->items()->create(['product_id' => $this->product->id, 'product_name' => 'Kopi', 'umkm_name' => 'x', 'price' => 50000, 'quantity' => 1, 'subtotal' => 50000]);
+
+        // belum lunas: invoice tidak tersedia
+        $this->actingAs($buyer)->get(route('orders.invoice', $order))->assertNotFound();
+
+        // lewat batas waktu: unggah bukti ditolak dan pesanan dibatalkan
+        $this->travel(2)->hours();
+        $this->actingAs($buyer)->post(route('orders.pay', $order), $this->paymentData($order))->assertSessionHas('error');
+        $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
+        $this->assertSame(0, $order->payments()->count());
+    }
+
+    public function test_admin_tidak_bisa_memverifikasi_pembayaran_jika_status_pesanan_tidak_sesuai(): void
+    {
+        $buyer = $this->buyer();
+        $order = Order::create([
+            'code' => 'INV-X', 'user_id' => $buyer->id, 'status' => OrderStatus::Cancelled, 'subtotal' => 1, 'total' => 1,
+            'recipient_name' => 'x', 'recipient_phone' => '0812', 'shipping_address' => 'x',
+        ]);
+        $payment = $order->payments()->create([
+            'user_id' => $buyer->id, 'bank_name' => 'BCA', 'account_name' => 'x', 'amount' => 1,
+            'transfer_date' => now(), 'proof_path' => 'payments/x.png', 'status' => PaymentStatus::Pending,
+        ]);
+
+        $this->actingAs($this->admin)->patch(route('admin.payments.approve', $payment))->assertSessionHas('error');
+        $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
+    }
+
+    public function test_cek_status_menerima_format_nomor_62_dan_akun_terverifikasi_tidak_bisa_ditolak(): void
+    {
+        $user = $this->buyer();
+
+        $this->get('/cek-status-pendaftaran?email=buyer@test.id&phone=%2B62+812-3456-7890')->assertSee('Diterima');
+
+        $this->actingAs($this->admin)->patch(route('admin.registrations.reject', $user), ['reason' => 'Tes penolakan'])->assertSessionHas('error');
+        $this->assertSame(AccountStatus::Approved, $user->fresh()->status);
+    }
+
     /* ---------------- CRUD admin ---------------- */
 
     public function test_admin_crud_produk_dengan_gambar(): void
@@ -256,6 +301,37 @@ class UmkmFlowTest extends TestCase
 
         $this->actingAs($this->admin)->delete(route('admin.announcements.destroy', $announcement->fresh()));
         $this->assertDatabaseCount('announcements', 0);
+    }
+
+    /**
+     * Bug yang pernah terjadi: admin melihat pengumuman "Terjadwal" sebagai
+     * is_published = true, sehingga tombol "Lihat" aktif dan mengarah ke
+     * halaman publik — padahal pembeli yang membukanya mendapat 404 karena
+     * published_at masih di masa depan. Admin tidak boleh diberi tautan mati.
+     */
+    public function test_pengumuman_terjadwal_belum_tampil_untuk_pembeli_dan_admin_tidak_diberi_tautan_mati(): void
+    {
+        $announcement = Announcement::create([
+            'title' => 'Promo Tahun Baru', 'content' => 'Diskon spesial menyambut tahun baru untuk seluruh produk UMKM.',
+            'type' => 'promo', 'is_published' => true, 'published_at' => now()->addDays(3),
+        ]);
+
+        $this->assertFalse($announcement->isLive());
+        $this->assertTrue($announcement->isScheduled());
+
+        // pembeli: tidak muncul di daftar, dan membuka langsung menghasilkan 404
+        $this->get(route('announcements.index'))->assertDontSee('Promo Tahun Baru');
+        $this->get(route('announcements.show', $announcement))->assertNotFound();
+
+        // admin: diberi tahu "Terjadwal", bukan tautan "Lihat" yang berujung 404
+        $response = $this->actingAs($this->admin)->get(route('admin.announcements.index'));
+        $response->assertOk()->assertSee('Terjadwal');
+        $response->assertDontSee(route('announcements.show', $announcement));
+
+        // begitu waktunya tiba, otomatis tayang tanpa perlu diedit ulang
+        $this->travel(4)->days();
+        $this->assertTrue($announcement->fresh()->isLive());
+        $this->get(route('announcements.show', $announcement))->assertOk();
     }
 
     /* ---------------- Alert & monitoring ---------------- */

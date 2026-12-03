@@ -27,11 +27,11 @@ class RegistrationStatusController extends Controller
                 'phone' => ['required', 'string'],
             ]);
 
-            $phone = preg_replace('/\D/', '', $request->phone);
+            $phone = User::normalizePhone($request->phone);
             $result = User::buyers()
                 ->where('email', $request->email)
                 ->get()
-                ->first(fn (User $u) => preg_replace('/\D/', '', (string) $u->phone) === $phone);
+                ->first(fn (User $u) => User::normalizePhone($u->phone) === $phone);
 
             $result ??= false; // false = tidak ditemukan
         }

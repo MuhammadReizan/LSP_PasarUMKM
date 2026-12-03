@@ -34,7 +34,7 @@ class ProductController extends Controller
 
         return view('products.show', [
             'product' => $product,
-            'related' => Product::active()
+            'related' => Product::with('category')->active()
                 ->where('category_id', $product->category_id)
                 ->whereKeyNot($product->id)
                 ->inRandomOrder()

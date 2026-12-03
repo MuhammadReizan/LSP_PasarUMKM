@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Buyer;
 
-use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PaymentRequest;
 use App\Models\Order;
@@ -15,6 +14,13 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
+    public function __construct(private OrderService $orders)
+    {
+        // pesanan yang lewat batas bayar dibatalkan saat halaman dibuka,
+        // sehingga data tetap konsisten walaupun scheduler tidak berjalan
+        $this->orders->cancelExpired();
+    }
+
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -55,19 +61,19 @@ class OrderController extends Controller
         ]);
     }
 
-    public function cancel(Order $order, OrderService $orders): RedirectResponse
+    public function cancel(Order $order): RedirectResponse
     {
         Gate::authorize('cancel', $order);
-        $orders->cancelByBuyer($order);
+        $this->orders->cancelByBuyer($order);
 
         return back()->with('success', "Pesanan {$order->code} berhasil dibatalkan.");
     }
 
-    public function pay(PaymentRequest $request, Order $order, OrderService $orders): RedirectResponse
+    public function pay(PaymentRequest $request, Order $order): RedirectResponse
     {
         Gate::authorize('pay', $order);
 
-        $orders->submitPayment($order, $request->user(), $request->validated(), $request->file('proof'));
+        $this->orders->submitPayment($order, $request->user(), $request->validated(), $request->file('proof'));
 
         return back()->with('success', 'Bukti pembayaran berhasil dikirim. Admin akan memverifikasinya segera.');
     }
@@ -75,7 +81,7 @@ class OrderController extends Controller
     public function invoice(Order $order): View
     {
         Gate::authorize('view', $order);
-        abort_if(in_array($order->status, [OrderStatus::Pending, OrderStatus::Rejected, OrderStatus::Cancelled], true), 404);
+        abort_unless($order->hasInvoice(), 404);
 
         return view('orders.invoice', ['order' => $order->load('items', 'user', 'payments')]);
     }

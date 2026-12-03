@@ -10,7 +10,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <x-status-badge :status="$order->status" class="px-3 py-1 text-sm" />
-                @if (in_array($order->status, [\App\Enums\OrderStatus::Paid, \App\Enums\OrderStatus::Shipped, \App\Enums\OrderStatus::Completed], true))
+                @if ($order->hasInvoice())
                     <a href="{{ route('orders.invoice', $order) }}" target="_blank" class="btn btn-outline btn-sm"><x-icon name="printer" class="size-4" /> Invoice</a>
                 @endif
             </div>
@@ -35,7 +35,7 @@
                                 <p class="text-2xl font-extrabold">{{ rupiah($order->total) }}</p>
                             </div>
                             @if ($order->payment_due_at)
-                                <div class="rounded-xl bg-white/15 px-4 py-2 text-right text-sm backdrop-blur"
+                                <div class="rounded-xl bg-white/15 px-4 py-2 text-right text-sm"
                                     x-data="{ left: '', tick() { const d = new Date('{{ $order->payment_due_at->toIso8601String() }}') - new Date(); if (d <= 0) { this.left = 'Waktu habis'; return; } const h = Math.floor(d/36e5), m = Math.floor(d%36e5/6e4), s = Math.floor(d%6e4/1e3); this.left = `${h}j ${m}m ${s}d`; } }"
                                     x-init="tick(); setInterval(() => tick(), 1000)">
                                     <p class="text-white/80">Sisa waktu pembayaran</p>

@@ -21,7 +21,7 @@ class AnnouncementController extends Controller
 
     public function show(Announcement $announcement): View
     {
-        abort_unless($announcement->is_published && (! $announcement->published_at || $announcement->published_at->isPast()), 404);
+        abort_unless($announcement->isLive(), 404);
 
         return view('announcements.show', [
             'announcement' => $announcement->load('author'),

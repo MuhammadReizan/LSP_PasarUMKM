@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\SystemAlert;
 use App\Models\User;
+use App\Services\OrderService;
 use App\Services\SystemHealthService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -19,8 +20,10 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(SystemHealthService $health): View
+    public function __invoke(SystemHealthService $health, OrderService $orders): View
     {
+        $orders->cancelExpired();
+
         $revenueStatuses = array_map(fn ($s) => $s->value, OrderStatus::revenueStatuses());
 
         // Omzet 14 hari terakhir untuk grafik (Chart.js)

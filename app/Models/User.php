@@ -70,6 +70,14 @@ class User extends Authenticatable
         return $this->status === AccountStatus::Approved;
     }
 
+    /** Menyamakan format nomor HP: +62812… / 62812… / 0812… menjadi 0812… */
+    public static function normalizePhone(?string $phone): string
+    {
+        $digits = preg_replace('/\D/', '', (string) $phone);
+
+        return str_starts_with($digits, '62') ? '0'.substr($digits, 2) : $digits;
+    }
+
     public function initials(): string
     {
         return collect(explode(' ', trim($this->name)))

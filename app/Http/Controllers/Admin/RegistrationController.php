@@ -45,7 +45,7 @@ class RegistrationController extends Controller
             'verified_by' => $request->user()->id,
         ]);
 
-        $this->notifier->toUser($user, 'Pendaftaran diterima 🎉', 'Akun Anda telah aktif. Selamat berbelanja produk UMKM!', route('products.index'), 'success');
+        $this->notifier->toUser($user, 'Pendaftaran diterima', 'Akun Anda telah aktif. Selamat berbelanja produk UMKM!', route('products.index'), 'success');
 
         return back()->with('success', "Pendaftaran {$user->name} diterima.");
     }
@@ -53,6 +53,10 @@ class RegistrationController extends Controller
     public function reject(Request $request, User $user): RedirectResponse
     {
         abort_unless($user->isBuyer(), 404);
+
+        if ($user->status !== AccountStatus::Pending) {
+            return back()->with('error', "Pendaftaran {$user->name} sudah diverifikasi sebelumnya.");
+        }
 
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']], [], ['reason' => 'alasan penolakan']);
 
@@ -77,7 +81,7 @@ class RegistrationController extends Controller
 
         foreach ($users as $user) {
             $user->update(['status' => AccountStatus::Approved, 'rejection_reason' => null, 'verified_at' => now(), 'verified_by' => $request->user()->id]);
-            $this->notifier->toUser($user, 'Pendaftaran diterima 🎉', 'Akun Anda telah aktif. Selamat berbelanja produk UMKM!', route('products.index'), 'success');
+            $this->notifier->toUser($user, 'Pendaftaran diterima', 'Akun Anda telah aktif. Selamat berbelanja produk UMKM!', route('products.index'), 'success');
         }
 
         return back()->with('success', "{$users->count()} pendaftaran berhasil diterima.");
