@@ -26,7 +26,7 @@
                                 <img src="{{ $payment->proofUrl() }}" alt="Bukti transfer" class="size-full object-cover object-top transition group-hover:scale-105">
                             @endif
                             <span class="absolute inset-0 flex items-center justify-center bg-ink/0 text-white opacity-0 transition group-hover:bg-ink/40 group-hover:opacity-100">
-                                <span class="flex items-center gap-2 rounded-full bg-black/50 px-4 py-2 text-sm font-semibold backdrop-blur"><x-icon name="eye" class="size-4" /> Perbesar</span>
+                                <span class="flex items-center gap-2 rounded-full bg-black/50 px-4 py-2 text-sm font-semibold"><x-icon name="eye" class="size-4" /> Perbesar</span>
                             </span>
                             <x-status-badge :status="$payment->status" class="absolute top-3 left-3 bg-white! shadow" />
                         </button>
@@ -77,7 +77,7 @@
         @endif
 
         {{-- Modal pratinjau bukti --}}
-        <div x-show="preview" x-cloak x-transition.opacity @keydown.escape.window="preview = null" class="fixed inset-0 z-[60] flex items-center justify-center bg-ink/80 p-4 backdrop-blur-sm" @click.self="preview = null">
+        <div x-show="preview" x-cloak x-transition.opacity @keydown.escape.window="preview = null" class="fixed inset-0 z-[60] flex items-center justify-center bg-ink/80 p-4" @click.self="preview = null">
             <button @click="preview = null" class="absolute top-4 right-4 flex size-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Tutup"><x-icon name="x" /></button>
             <template x-if="preview && !pdf"><img :src="preview" class="max-h-[90vh] max-w-full rounded-2xl shadow-2xl" alt="Bukti transfer"></template>
             <template x-if="preview && pdf"><iframe :src="preview" class="h-[90vh] w-full max-w-3xl rounded-2xl bg-white"></iframe></template>

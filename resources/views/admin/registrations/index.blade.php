@@ -21,7 +21,7 @@
         </div>
 
         @if ($users->isEmpty())
-            <x-empty-state icon="user-check" title="Tidak ada data" description="{{ $status === 'pending' ? 'Semua pendaftaran sudah diverifikasi. Kerja bagus! 🎉' : 'Belum ada pendaftaran dengan status ini.' }}" />
+            <x-empty-state icon="user-check" title="Tidak ada data" description="{{ $status === 'pending' ? 'Semua pendaftaran sudah diverifikasi.' : 'Belum ada pendaftaran dengan status ini.' }}" />
         @else
             <div class="overflow-x-auto">
                 <table class="table">

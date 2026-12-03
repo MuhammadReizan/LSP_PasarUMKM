@@ -16,9 +16,9 @@
     <form method="POST" action="{{ route('register') }}" class="space-y-5" x-data="{ pw: '' }">
         @csrf
         <div class="grid gap-5 sm:grid-cols-2">
-            <x-field name="name" label="Nama lengkap" icon="user" placeholder="Sesuai KTP" autocomplete="name" required class="sm:col-span-2" />
-            <x-field name="email" type="email" label="Email" icon="mail" placeholder="nama@email.com" autocomplete="email" required />
-            <x-field name="phone" type="tel" label="Nomor HP / WhatsApp" icon="phone" placeholder="081234567890" autocomplete="tel" required />
+            <x-field name="name" label="Nama lengkap" placeholder="Sesuai KTP" autocomplete="name" required class="sm:col-span-2" />
+            <x-field name="email" type="email" label="Email" placeholder="nama@email.com" autocomplete="email" required />
+            <x-field name="phone" type="tel" label="Nomor HP / WhatsApp" placeholder="081234567890" autocomplete="tel" required />
             <x-field name="address" type="textarea" label="Alamat lengkap" placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota" hint="Digunakan sebagai alamat pengiriman default." required class="sm:col-span-2" />
 
             <div>

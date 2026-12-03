@@ -3,8 +3,7 @@
         <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
             <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
                 <div>
-                    <p class="text-sm font-bold tracking-wide text-accent-600 uppercase">Kabar Pasar UMKM</p>
-                    <h1 class="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Pengumuman</h1>
+                    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Pengumuman</h1>
                     <p class="mt-2 text-stone-600">Informasi terbaru, promo, dan pemberitahuan penting dari admin.</p>
                 </div>
                 <div class="flex flex-wrap gap-1.5">

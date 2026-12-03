@@ -5,9 +5,9 @@
         <div class="card overflow-hidden">
             <div @class([
                 'relative px-6 py-10 text-center sm:px-10',
-                'bg-gradient-to-br from-amber-50 to-amber-100/60' => $status === 'pending',
-                'bg-gradient-to-br from-emerald-50 to-emerald-100/60' => $status === 'approved',
-                'bg-gradient-to-br from-rose-50 to-rose-100/60' => $status === 'rejected',
+                'bg-amber-50' => $status === 'pending',
+                'bg-emerald-50' => $status === 'approved',
+                'bg-rose-50' => $status === 'rejected',
             ])>
                 <div @class([
                     'mx-auto flex size-20 items-center justify-center rounded-3xl shadow-sm',
@@ -79,7 +79,7 @@
         @if ($status === 'pending')
             {{-- Muat ulang otomatis saat notifikasi verifikasi masuk --}}
             <div x-data x-init="setInterval(async () => { const r = await fetch('{{ route('notifications.poll') }}', {headers:{Accept:'application/json'}}); const d = await r.json(); if (d.unread > {{ $user->unreadNotifications()->count() }}) location.reload(); }, 15000)"></div>
-            <p class="mt-4 text-center text-xs text-stone-400"><x-icon name="refresh" class="inline size-3.5 animate-spin [animation-duration:3s]" /> Halaman diperbarui otomatis saat status berubah</p>
+            <p class="mt-4 text-center text-xs text-stone-400"><x-icon name="refresh" class="inline size-3.5" /> Halaman diperbarui otomatis saat status berubah</p>
         @endif
     </div>
 </x-layouts.app>

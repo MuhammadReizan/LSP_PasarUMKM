@@ -36,7 +36,7 @@
                         <label class="mt-2 flex items-center gap-2 text-sm text-rose-600"><input type="checkbox" name="remove_image" value="1" class="rounded border-stone-300 text-rose-600 focus:ring-rose-500"> Hapus gambar</label>
                     @endif
                 </div>
-                <x-field name="video_url" type="url" label="Video YouTube (opsional)" :value="$announcement->video_url" icon="video" placeholder="https://www.youtube.com/watch?v=…" />
+                <x-field name="video_url" type="url" label="Video YouTube (opsional)" :value="$announcement->video_url" placeholder="https://www.youtube.com/watch?v=…" />
             </section>
         </div>
 

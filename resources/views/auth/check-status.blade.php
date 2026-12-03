@@ -1,7 +1,7 @@
 <x-layouts.auth title="Cek Status Pendaftaran" heading="Cek status pendaftaran" subheading="Masukkan email dan nomor HP yang Anda gunakan saat mendaftar.">
     <form method="GET" action="{{ route('registration.check') }}" class="space-y-5" data-no-loading>
-        <x-field name="email" type="email" label="Email" icon="mail" :value="request('email')" placeholder="nama@email.com" required />
-        <x-field name="phone" type="tel" label="Nomor HP" icon="phone" :value="request('phone')" placeholder="081234567890" required />
+        <x-field name="email" type="email" label="Email" :value="request('email')" placeholder="nama@email.com" required />
+        <x-field name="phone" type="tel" label="Nomor HP" :value="request('phone')" placeholder="081234567890" required />
         <button class="btn btn-primary btn-lg w-full"><x-icon name="search" class="size-4.5" /> Cek Status</button>
     </form>
 

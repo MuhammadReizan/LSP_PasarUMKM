@@ -28,7 +28,7 @@
         </div>
     @endif
 
-    <header class="sticky top-0 z-40 border-b border-stone-200/70 bg-paper/85 backdrop-blur-lg" x-data="{ mobile: false }">
+    <header class="sticky top-0 z-40 border-b border-stone-200/70 bg-paper/95" x-data="{ mobile: false }">
         <div class="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
             <a href="{{ route('home') }}" class="shrink-0" aria-label="Beranda Pasar UMKM">@include('partials.logo')</a>
 
@@ -131,11 +131,11 @@
             <div class="lg:col-span-2">
                 @include('partials.logo', ['dark' => true])
                 <p class="mt-4 max-w-sm text-sm leading-relaxed">
-                    {{ config('umkm.store.tagline') }}. Kami menghubungkan pembeli dengan ratusan pelaku UMKM — setiap transaksi diverifikasi admin untuk menjamin keamanan.
+                    {{ config('umkm.store.tagline') }}. Kami menghubungkan pembeli dengan pelaku UMKM di Sumatera Selatan, dan setiap transaksi diperiksa admin sebelum diproses.
                 </p>
-                <div class="mt-5 flex flex-wrap gap-2 text-xs">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><x-icon name="shield" class="size-3.5" /> Transaksi terverifikasi</span>
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><x-icon name="leaf" class="size-3.5" /> 100% produk lokal</span>
+                <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                    <span class="inline-flex items-center gap-1.5"><x-icon name="shield" class="size-4 text-white/50" /> Transaksi diverifikasi admin</span>
+                    <span class="inline-flex items-center gap-1.5"><x-icon name="leaf" class="size-4 text-white/50" /> Produk buatan UMKM lokal</span>
                 </div>
             </div>
             <div>

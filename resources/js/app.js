@@ -162,7 +162,7 @@ window.addEventListener('pageshow', () => {
  * ========================================================================= */
 
 /** Lonceng notifikasi dengan polling berkala (pseudo real-time). */
-Alpine.data('notifier', (pollUrl, interval = 15000, silent = false) => ({
+Alpine.data('notifier', (pollUrl, interval = 15000) => ({
     open: false,
     unread: 0,
     items: [],
@@ -180,13 +180,15 @@ Alpine.data('notifier', (pollUrl, interval = 15000, silent = false) => ({
             const res = await fetch(pollUrl, { headers: { Accept: 'application/json' } });
             if (!res.ok) return;
             const data = await res.json();
-            if (!first && !silent && data.unread > this.unread && data.latest[0]) {
+            if (!first && data.unread > this.unread && data.latest[0]) {
                 window.toast(`${data.latest[0].title}: ${data.latest[0].message}`, data.latest[0].type);
             }
             this.unread = data.unread;
             this.items = data.latest;
             this.badges = data.badges ?? {};
             if (data.cart !== undefined) window.dispatchEvent(new CustomEvent('cart-updated', { detail: data.cart }));
+            // badge sidebar admin ikut diperbarui dari satu sumber polling
+            window.dispatchEvent(new CustomEvent('badges-updated', { detail: this.badges }));
             this.loaded = true;
         } catch {
             /* polling diam-diam; error koneksi ditangani event offline */

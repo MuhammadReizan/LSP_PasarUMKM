@@ -27,7 +27,8 @@ class HomeController extends Controller
         return view('home', [
             'stats' => $stats,
             'categories' => Category::withCount(['products' => fn ($q) => $q->active()])->orderBy('name')->get(),
-            'featured' => Product::with('category')->active()->where('is_featured', true)->latest()->take(8)->get(),
+            // unggulan didahulukan, sisa slot diisi produk terbaru agar grid selalu penuh
+            'featured' => Product::with('category')->active()->orderByDesc('is_featured')->latest()->take(8)->get(),
             'bestSellers' => Product::with('category')->active()->orderByDesc('sold_count')->take(4)->get(),
             'announcements' => Announcement::published()->ordered()->take(3)->get(),
         ]);

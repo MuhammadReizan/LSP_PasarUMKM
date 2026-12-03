@@ -15,8 +15,8 @@
                 <h2 class="font-bold">Informasi Produk</h2>
                 <x-field name="name" label="Nama produk" :value="$product->name" placeholder="Contoh: Kopi Robusta Semendo 250g" required />
                 <div class="grid gap-5 sm:grid-cols-2">
-                    <x-field name="umkm_name" label="Nama UMKM / produsen" :value="$product->umkm_name" icon="store" required />
-                    <x-field name="umkm_city" label="Kota asal" :value="$product->umkm_city" icon="map-pin" />
+                    <x-field name="umkm_name" label="Nama UMKM / produsen" :value="$product->umkm_name" required />
+                    <x-field name="umkm_city" label="Kota asal" :value="$product->umkm_city" />
                 </div>
                 <div>
                     <label for="category_id" class="label">Kategori <span class="text-rose-500">*</span></label>
@@ -53,7 +53,7 @@
                     <h2 class="font-bold">Video Produk <span class="text-sm font-normal text-stone-400">(opsional)</span></h2>
                     <p class="text-sm text-stone-500">Tampilkan proses pembuatan atau cara pakai. Pilih tautan YouTube atau unggah file.</p>
                 </div>
-                <x-field name="video_url" type="url" label="Tautan YouTube" :value="$product->video_url" icon="video" placeholder="https://www.youtube.com/watch?v=…" />
+                <x-field name="video_url" type="url" label="Tautan YouTube" :value="$product->video_url" placeholder="https://www.youtube.com/watch?v=…" />
 
                 <div x-data="filePreview('{{ $product->videoUrl() }}')">
                     <label class="label">atau unggah file video (MP4/WEBM, maks. 20 MB)</label>

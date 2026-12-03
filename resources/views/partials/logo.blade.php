@@ -5,6 +5,6 @@
     </span>
     <span class="leading-none">
         <span class="block text-[17px] font-extrabold tracking-tight {{ $dark ?? false ? 'text-white' : 'text-ink' }}">Pasar<span class="text-accent-500">UMKM</span></span>
-        <span class="mt-0.5 block text-[10px] font-semibold tracking-wider uppercase {{ $dark ?? false ? 'text-white/60' : 'text-stone-400' }}">Produk lokal pilihan</span>
+        <span class="mt-0.5 hidden text-[10px] sm:block font-semibold tracking-wider uppercase {{ $dark ?? false ? 'text-white/60' : 'text-stone-400' }}">Produk lokal pilihan</span>
     </span>
 </span>

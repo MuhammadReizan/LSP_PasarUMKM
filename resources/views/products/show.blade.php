@@ -18,7 +18,7 @@
         <div class="grid gap-10 lg:grid-cols-2" x-data="{ tab: 'foto' }">
             {{-- ===== Media: foto & video ===== --}}
             <div>
-                <div class="relative aspect-square overflow-hidden rounded-3xl border border-stone-200 bg-stone-100 shadow-soft">
+                <div class="relative aspect-square overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
                     <div x-show="tab === 'foto'" class="size-full">
                         @if ($product->imageUrl())
                             <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="size-full object-cover">
@@ -86,7 +86,6 @@
                             <p class="flex items-center gap-1 text-xs text-stone-500"><x-icon name="map-pin" class="size-3.5" /> {{ $product->umkm_city }}</p>
                         @endif
                     </div>
-                    <x-badge color="emerald">UMKM Terverifikasi</x-badge>
                 </div>
 
                 {{-- Aksi beli --}}
@@ -138,11 +137,10 @@
                     <div class="mt-3 leading-relaxed whitespace-pre-line text-stone-700">{{ $product->description }}</div>
                 </div>
 
-                <div class="mt-8 grid grid-cols-3 gap-3 text-center text-xs">
-                    <div class="rounded-xl bg-white p-3 ring-1 ring-stone-200"><x-icon name="shield" class="mx-auto mb-1.5 size-5 text-brand-600" />Pembayaran diverifikasi</div>
-                    <div class="rounded-xl bg-white p-3 ring-1 ring-stone-200"><x-icon name="truck" class="mx-auto mb-1.5 size-5 text-brand-600" />Gratis ongkir min. {{ rupiah(config('umkm.shipping.free_min')) }}</div>
-                    <div class="rounded-xl bg-white p-3 ring-1 ring-stone-200"><x-icon name="heart" class="mx-auto mb-1.5 size-5 text-brand-600" />Mendukung UMKM lokal</div>
-                </div>
+                <ul class="mt-8 space-y-2 border-t border-stone-200 pt-6 text-sm text-stone-600">
+                    <li class="flex items-center gap-2.5"><x-icon name="truck" class="size-4.5 text-stone-400" /> Ongkir {{ rupiah(config('umkm.shipping.flat')) }}, gratis untuk belanja mulai {{ rupiah(config('umkm.shipping.free_min')) }}</li>
+                    <li class="flex items-center gap-2.5"><x-icon name="shield" class="size-4.5 text-stone-400" /> Pesanan dan bukti transfer diperiksa admin sebelum dikirim</li>
+                </ul>
             </div>
         </div>
 

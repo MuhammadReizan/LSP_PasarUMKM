@@ -13,27 +13,25 @@
 
         <div class="absolute top-3 left-3 flex flex-col items-start gap-1.5">
             @if ($product->is_featured)
-                <span class="inline-flex items-center gap-1 rounded-full bg-accent-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
-                    <x-icon name="sparkles" class="size-3" /> Unggulan
-                </span>
+                <span class="rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-accent-700 shadow-sm">Unggulan</span>
             @endif
             @if (! $product->isInStock())
-                <span class="rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">Stok habis</span>
+                <span class="rounded-md bg-ink px-2 py-0.5 text-[11px] font-bold text-white">Stok habis</span>
             @elseif ($product->isLowStock())
-                <span class="rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-amber-950">Sisa {{ $product->stock }}</span>
+                <span class="rounded-md bg-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-950">Sisa {{ $product->stock }}</span>
             @endif
         </div>
 
         @if ($product->hasVideo())
-            <span class="absolute right-3 bottom-3 inline-flex size-8 items-center justify-center rounded-full bg-white/90 text-ink shadow backdrop-blur" title="Ada video produk">
+            <span class="absolute right-3 bottom-3 inline-flex size-8 items-center justify-center rounded-full bg-white text-ink shadow" title="Ada video produk">
                 <x-icon name="play" class="ml-0.5 size-3.5" />
             </span>
         @endif
     </a>
 
     <div class="flex flex-1 flex-col p-4">
-        <p class="flex items-center gap-1 truncate text-xs font-medium text-brand-700">
-            <x-icon name="store" class="size-3.5 shrink-0" /> {{ $product->umkm_name }}
+        <p class="truncate text-xs font-medium text-brand-700">
+            {{ $product->umkm_name }}
         </p>
         <h3 class="mt-1 line-clamp-2 text-[15px] leading-snug font-semibold text-ink">
             <a href="{{ route('products.show', $product) }}" class="after:absolute after:inset-0">{{ $product->name }}</a>
@@ -42,7 +40,7 @@
         <div class="mt-auto flex items-end justify-between gap-2 pt-3">
             <div>
                 <p class="text-lg font-extrabold tracking-tight text-ink">{{ rupiah($product->price) }}</p>
-                <p class="text-xs text-stone-500">{{ $product->sold_count }} terjual · /{{ $product->unit }}</p>
+                <p class="text-xs text-stone-500">per {{ $product->unit }} · {{ $product->sold_count }} terjual</p>
             </div>
 
             @if ($canBuy && $product->isInStock())

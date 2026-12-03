@@ -1,17 +1,16 @@
-<x-layouts.auth title="Masuk" heading="Selamat datang kembali 👋" subheading="Masuk untuk melanjutkan belanja produk UMKM.">
+<x-layouts.auth title="Masuk" heading="Masuk ke akun Anda" subheading="Masuk untuk melanjutkan belanja produk UMKM.">
     @if ($errors->any())
         <x-alert type="danger" class="mb-5">{{ $errors->first() }}</x-alert>
     @endif
 
     <form method="POST" action="{{ route('login') }}" class="space-y-5">
         @csrf
-        <x-field name="email" type="email" label="Email" icon="mail" placeholder="nama@email.com" autocomplete="email" autofocus required />
+        <x-field name="email" type="email" label="Email" placeholder="nama@email.com" autocomplete="email" autofocus required />
 
         <div x-data="{ show: false }">
             <label for="password" class="label">Kata sandi</label>
             <div class="relative">
-                <x-icon name="shield" class="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-stone-400" />
-                <input id="password" name="password" :type="show ? 'text' : 'password'" required autocomplete="current-password" class="input pr-11 pl-10" placeholder="••••••••">
+                <input id="password" name="password" :type="show ? 'text' : 'password'" required autocomplete="current-password" class="input pr-11">
                 <button type="button" @click="show = !show" class="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg p-1.5 text-stone-400 hover:text-stone-700" :aria-label="show ? 'Sembunyikan' : 'Tampilkan'">
                     <x-icon name="eye" class="size-4.5" x-show="!show" />
                     <x-icon name="eye-off" class="size-4.5" x-show="show" x-cloak />

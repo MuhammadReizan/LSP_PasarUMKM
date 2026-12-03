@@ -3,7 +3,7 @@
     <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
             <p class="text-sm font-medium text-stone-500">{{ now()->translatedFormat('l, d F Y') }}</p>
-            <h1 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{{ $greeting }}, {{ strtok(auth()->user()->name, ' ') }} 👋</h1>
+            <h1 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{{ $greeting }}, {{ strtok(auth()->user()->name, ' ') }}</h1>
         </div>
         <a href="{{ route('admin.orders.export') }}" class="btn btn-outline"><x-icon name="download" class="size-4" /> Ekspor Laporan</a>
     </div>
@@ -13,7 +13,7 @@
         <div class="mb-6 overflow-hidden rounded-2xl border border-rose-200 bg-rose-50">
             <div class="flex items-center justify-between gap-3 px-5 py-3">
                 <p class="flex items-center gap-2 text-sm font-bold text-rose-800">
-                    <span class="relative flex size-2.5"><span class="absolute inline-flex size-full animate-ping rounded-full bg-rose-400 opacity-75"></span><span class="relative inline-flex size-2.5 rounded-full bg-rose-500"></span></span>
+                    <span class="relative flex size-2.5"><span class="relative inline-flex size-2.5 rounded-full bg-rose-500"></span></span>
                     {{ $alerts->count() }} alert sistem belum ditangani
                 </p>
                 <a href="{{ route('admin.system.index') }}" class="text-sm font-semibold text-rose-700 hover:underline">Lihat detail →</a>
@@ -155,7 +155,7 @@
                             <x-badge :color="$product->stock === 0 ? 'rose' : 'amber'">{{ $product->stock }} {{ $product->unit }}</x-badge>
                         </li>
                     @empty
-                        <li class="text-sm text-stone-500">Semua stok aman 👍</li>
+                        <li class="text-sm text-stone-500">Semua stok aman.</li>
                     @endforelse
                 </ul>
             </div>

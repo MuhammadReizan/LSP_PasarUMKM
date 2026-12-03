@@ -13,15 +13,12 @@
             <div class="relative flex h-full flex-col justify-between p-12 text-white">
                 <a href="{{ route('home') }}">@include('partials.logo', ['dark' => true])</a>
                 <div>
-                    <p class="text-3xl leading-snug font-bold">“Setiap rupiah yang Anda belanjakan di sini kembali ke dapur dan bengkel kerja keluarga UMKM.”</p>
-                    <div class="mt-8 grid grid-cols-3 gap-4">
-                        @foreach ([['shield', 'Akun terverifikasi'], ['wallet', 'Pembayaran dicek admin'], ['truck', 'Lacak pesanan']] as [$icon, $text])
-                            <div class="rounded-2xl bg-white/10 p-4 backdrop-blur">
-                                <x-icon :name="$icon" class="size-5 text-accent-400" />
-                                <p class="mt-2 text-sm font-semibold">{{ $text }}</p>
-                            </div>
+                    <p class="max-w-md text-3xl leading-snug font-bold">Setiap pembelian di sini langsung sampai ke dapur dan bengkel kerja UMKM.</p>
+                    <ul class="mt-8 space-y-3 border-t border-white/15 pt-6 text-sm text-white/80">
+                        @foreach ([['shield', 'Akun pembeli diverifikasi sebelum bisa bertransaksi'], ['wallet', 'Bukti transfer dicek manual oleh admin'], ['truck', 'Status pesanan dapat dipantau sampai diterima']] as [$icon, $text])
+                            <li class="flex items-center gap-3"><x-icon :name="$icon" class="size-4.5 shrink-0 text-accent-300" /> {{ $text }}</li>
                         @endforeach
-                    </div>
+                    </ul>
                 </div>
             </div>
         </div>

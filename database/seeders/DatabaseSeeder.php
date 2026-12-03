@@ -159,7 +159,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // notifikasi contoh
-        $reizan->notify(new StatusNotification('Pendaftaran diterima 🎉', 'Akun Anda telah aktif. Selamat berbelanja produk UMKM!', route('products.index'), 'success'));
+        $reizan->notify(new StatusNotification('Pendaftaran diterima', 'Akun Anda telah aktif. Selamat berbelanja produk UMKM!', route('products.index'), 'success'));
     }
 
     /**

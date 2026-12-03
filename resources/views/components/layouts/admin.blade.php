@@ -26,11 +26,11 @@
     @endphp
 
     {{-- Overlay mobile --}}
-    <div x-show="sidebar" x-cloak x-transition.opacity @click="sidebar = false" class="fixed inset-0 z-40 bg-ink/40 backdrop-blur-sm lg:hidden"></div>
+    <div x-show="sidebar" x-cloak x-transition.opacity @click="sidebar = false" class="fixed inset-0 z-40 bg-ink/40 lg:hidden"></div>
 
     {{-- Sidebar --}}
     <aside class="fixed inset-y-0 left-0 z-50 flex w-68 -translate-x-full flex-col bg-brand-950 text-white/70 transition-transform duration-300 lg:translate-x-0"
-        :class="sidebar && 'translate-x-0'" x-data="notifier('{{ route('notifications.poll') }}', 20000, true)">
+        :class="sidebar && 'translate-x-0'" x-data="{ badges: {} }" @badges-updated.window="badges = $event.detail">
         <div class="flex h-16 items-center justify-between px-5">
             <a href="{{ route('admin.dashboard') }}">@include('partials.logo', ['dark' => true])</a>
             <button class="btn-icon text-white/60 hover:bg-white/10 hover:text-white lg:hidden" @click="sidebar = false"><x-icon name="x" /></button>
@@ -68,7 +68,7 @@
     </aside>
 
     <div class="lg:pl-68">
-        <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-stone-200 bg-white/85 px-4 backdrop-blur-lg sm:px-6">
+        <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-stone-200 bg-white px-4 sm:px-6">
             <button class="btn-icon lg:hidden" @click="sidebar = true" aria-label="Buka menu"><x-icon name="menu" /></button>
 
             <div class="min-w-0 flex-1">

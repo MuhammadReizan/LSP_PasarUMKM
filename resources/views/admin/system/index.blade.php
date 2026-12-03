@@ -22,11 +22,11 @@
                 @php $o = $statusStyle[$overall]; @endphp
                 <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-bold ring-1 {{ $o[0] }}"
                     :class="overall && ({ ok: 'bg-emerald-50 text-emerald-700 ring-emerald-200', warning: 'bg-amber-50 text-amber-700 ring-amber-200', error: 'bg-rose-50 text-rose-700 ring-rose-200' })[overall]">
-                    <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full opacity-75 {{ $o[1] }}"></span><span class="relative inline-flex size-2 rounded-full {{ $o[1] }}"></span></span>
+                    <span class="relative flex size-2"><span class="relative inline-flex size-2 rounded-full {{ $o[1] }}"></span></span>
                     Sistem <span x-text="overall ? ({ ok: 'Normal', warning: 'Perhatian', error: 'Bermasalah' })[overall] : '{{ $o[2] }}'"></span>
                 </span>
             </div>
-            <p class="flex items-center gap-1.5 text-xs text-stone-500"><x-icon name="refresh" class="size-3.5 animate-spin [animation-duration:4s]" /> Auto-refresh tiap 10 detik · <span x-text="time ?? '{{ now()->format('H:i:s') }}'"></span></p>
+            <p class="flex items-center gap-1.5 text-xs text-stone-500"><x-icon name="refresh" class="size-3.5" /> Auto-refresh tiap 10 detik · <span x-text="time ?? '{{ now()->format('H:i:s') }}'"></span></p>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
